@@ -1,0 +1,4 @@
+allow_untested = true
+channels = [6]
+aggregation = false
+tx_rate = "12"

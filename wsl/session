@@ -1,0 +1,31 @@
+#!/bin/bash
+set -eu
+exec 9>/run/lock/dropdock
+flock -w 45 9
+case "$1" in
+prepare)
+  if [ "$(cat /opt/airdrop-wsl/rtw88/KERNEL)" != "$(uname -r)" ]; then echo "Rebuild the AirDrop driver for $(uname -r) first."; exit 1; fi
+  modprobe tun
+  /usr/local/lib/airdrop-wsl/rtw88-load
+  grep -q '^rtw88_8821au ' /proc/modules
+  ;;
+start)
+  for i in {1..60}; do
+    if grep -qsi '^PRODUCT=2357/11e/' /sys/bus/usb/devices/*/uevent && iw dev | grep -q Interface; then break; fi
+    sleep .5
+  done
+  grep -qsi '^PRODUCT=2357/11e/' /sys/bus/usb/devices/*/uevent || { echo 'T2U Nano is not attached locally.'; exit 1; }
+  systemctl start airdrop-bluez-shim airdrop-radio
+  for i in {1..50}; do
+    if [ -e /run/airdrop-wsl/ble.txt ] && ip -6 addr show awdl0 2>/dev/null | grep -q 'inet6 fe80'; then exit 0; fi
+    sleep .5
+  done
+  journalctl -u airdrop-radio -u owlyd -n 12 --no-pager
+  exit 1
+  ;;
+stop)
+  if pgrep -f "^owly (receive|send|browse) " >/dev/null || pgrep -f '^/usr/bin/python3 /usr/local/lib/airdrop-wsl/transfer ' >/dev/null; then exit 3; fi
+  systemctl stop airdrop-radio airdrop-bluez-shim
+  ;;
+*) exit 2;;
+esac

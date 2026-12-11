@@ -1,0 +1,15 @@
+[Unit]
+Description=wsl-drop: fake BlueZ that hands owly's BLE wake advert to Windows
+After=dbus.service
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/lib/airdrop-wsl/bluez-shim
+RuntimeDirectory=airdrop-wsl
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+PrivateTmp=true
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

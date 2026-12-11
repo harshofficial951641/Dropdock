@@ -1,0 +1,13 @@
+*.exe
+*.dll
+*.log
+*.pyc
+__pycache__/
+*.ko
+*.bin
+*.deb
+*.local
+.env*
+.vs/
+bin/
+obj/

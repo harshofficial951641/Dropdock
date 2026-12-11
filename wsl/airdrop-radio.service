@@ -1,0 +1,9 @@
+[Unit]
+Description=AirDrop on demand for T2U Nano
+Requires=owlyd.service
+After=owlyd.service NetworkManager.service
+[Service]
+Environment=HOME=/root
+ExecStart=/usr/bin/owly radio up
+KillSignal=SIGINT
+TimeoutStopSec=15s
