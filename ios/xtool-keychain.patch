@@ -1,0 +1,14 @@
+diff --git a/Sources/XKit/DeveloperServices/App IDs/Entitlements/EntitlementWithTeamOrBundleID.swift b/Sources/XKit/DeveloperServices/App IDs/Entitlements/EntitlementWithTeamOrBundleID.swift
+index 1efdb22..bfd73fe 100644
+--- a/Sources/XKit/DeveloperServices/App IDs/Entitlements/EntitlementWithTeamOrBundleID.swift	
++++ b/Sources/XKit/DeveloperServices/App IDs/Entitlements/EntitlementWithTeamOrBundleID.swift	
+@@ -27,6 +27,9 @@ extension TeamIdentifierEntitlement: EntitlementWithTeamOrBundleID {
+ extension KeychainAccessGroupsEntitlement: EntitlementWithTeamOrBundleID {
+     init(teamID: DeveloperServicesTeam.ID, bundleID: String) {
+         rawValue = ["\(teamID.rawValue).\(bundleID)"]
++        if bundleID.hasSuffix(".com.harshjain.Dropdock.Share") || bundleID == "com.harshjain.Dropdock.Share" {
++            rawValue.append(teamID.rawValue + "." + String(bundleID.dropLast(6)))
++        }
+     }
+ }
+ 

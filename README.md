@@ -2,7 +2,33 @@
 
 An experimental Windows bridge for the native AirDrop menu. The PC keeps Ethernet for ordinary networking while a dedicated USB Wi-Fi adapter handles the nearby radio link. No shared router is required for the AirDrop link.
 
-**Developer preview.** This repository contains the command-line transfer core. The Windows inbox, startup controls and phone gesture companion are still in design. There is no installer or signed binary yet.
+**Developer preview.** The Windows tray app has manual AirDrop acceptance, sending, a date-grouped Library and a paired iPhone companion. Use the hardware setup below before installing. No code-signed Windows installer is distributed.
+
+## Desktop
+
+With Node 24 and the hardware setup complete, run these commands in PowerShell from the repository root.
+
+```powershell
+npm ci --ignore-scripts
+node node_modules/electron/install.js
+./windows/Install.ps1 -Startup -Receive -DeviceName "Windows PC"
+```
+
+Open Dropdock from Start. Close hides the app. Quit from the tray to release the adapter. Settings controls startup and receiving. Library indexes the current contents of Downloads/AirDrop. Select an item to reveal it in Explorer. Do not run the standalone CLI alongside the tray app.
+
+## Flick and Share Sheet
+
+1. To allow the local network path, run windows/Allow-Flick.ps1 as administrator. It allows TCP 48173 only for the installed program, Private profile, local subnet. Disconnect Flick in Settings to revoke the connection. Remove the firewall rule with `Remove-NetFirewallRule -Name Dropdock.Flick.Private`.
+2. With the iOS build installed, open Settings → Connect iPhone for Flick. Scan the private QR code with Camera, confirm the PC name in Dropdock and allow local networking. Anyone with this code can send files. Windows stores the pairing encrypted for your account. iOS stores it in Keychain.
+3. Open Photos, Files or another app and choose Share → Dropdock. Look in More if the extension is hidden. The source controls which files it exports. Share up to 100 items. Videos and files are staged locally and streamed in 512 KiB pieces, up to 32 GiB each subject to available storage and iOS extension limits. URLs are saved as text. The standalone photo picker has a 32 MiB limit.
+4. A small preview is sent before release. Drag up and release or tap Send to transfer. A received file appears after the original has reached disk. Cancel before sending to discard the preview. Partial batches can leave completed files in Library.
+
+Flick first tries the paired private IPv4 address over Wi-Fi or Ethernet. Its experimental fallback uses Bonjour and Apple peer-to-peer networking to reach the WSL awdl0 listener. Keep receiving on, both devices nearby and Wi-Fi and Bluetooth enabled. Different routers or mobile data do not prevent native nearby AirDrop. Flick interoperability over the radio needs physical verification. There is no hosted relay or long-distance cellular service.
+
+### iOS development
+
+The Swift package uses xtool and an installed Darwin SDK. Use your own bundle IDs and signing team. xtool 1.24.0 signs nested targets with the wrong entitlements. This project targets [xtool 27c3022](https://github.com/xtool-org/xtool/commit/27c3022a2c029a18c3ce25915b4233caf823d6a0) with the small local patch in ios/xtool-keychain.patch to let the Share extension read the parent app pairing. Apply the patch only to a dedicated checkout of xtool, adjusting both bundle IDs for your project. Build xtool with its Linux prerequisites. From ios run `xtool dev build --sign --ipa` then `python3 ../tests/verify_ios.py xtool/Dropdock.ipa` before installation. Keep all provisioning profiles, device data and IPAs private.
+
 
 ## What has worked
 
@@ -36,7 +62,7 @@ sudo systemctl daemon-reload
 sudo systemctl reload dbus
 ```
 
-## Use
+## Standalone CLI
 
 Run `./windows/AirDrop.ps1` to receive. On the nearby device enable Bluetooth and Wi-Fi, use AirDrop's Everyone setting temporarily, then choose Share → AirDrop → Windows PC. Inspect the incoming request before entering y within 15 seconds. Files are staged in Ubuntu and copied to Downloads/AirDrop with the Windows Internet zone marker. Close with Ctrl+C.
 
@@ -46,8 +72,12 @@ To stop manually, close both commands, stop airdrop-radio and airdrop-bluez-shim
 
 ## Test
 
+Run `npm run build` and `npm test` on Windows. With the direct listener stopped and awdl0 running, `python3 tests/nearby.py` in WSL exercises the local IPv6 stream only.
+
 Run `sudo bash tests/loopback.sh` in WSL with Owly installed. The test creates two temporary network namespaces, transfers random bytes between them and checks equality. No phone or real photo is used.
 
 ## Credits
+
+Made by Harsh Jain. Brand marks and signature belong to Harsh Jain. Geist font license is included in desktop/assets.
 
 The BlueZ bridge, loader and service configuration adapt [WSL-Drop](https://github.com/BFTing/wsl-drop) under its [MIT notice](WSL-Drop-LICENSE). Owly, the Linux kernel, firmware and usbipd-win are separate dependencies. No upstream driver binaries or firmware are included. AirDrop is an Apple trademark. This independent project is unaffiliated with Apple, Microsoft or TP-Link.

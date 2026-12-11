@@ -11,6 +11,7 @@ function Invoke-Backend([string]$mode) {
     if ($LASTEXITCODE) { throw "AirDrop $mode failed. Check the message above." }
 }
 try {
+    if ($env:DROPDOCK_ACTION -eq 'release') { $attached = $true; return }
 
     $dev = @((& $usb state | ConvertFrom-Json).Devices | Where-Object { $_.InstanceId -like 'USB\VID_2357&PID_011E\*' -and $_.BusId })
     if ($dev.Count -ne 1) { throw 'Plug in your TP-Link T2U Nano and try again.' }
@@ -28,6 +29,7 @@ try {
     }
     $attached = $true
     Invoke-Backend start
+    if ($env:DROPDOCK_ACTION -eq 'prepare') { $attached = $false; return }
     if ($files.Count) {
         & $wsl -d $distro --exec /usr/local/lib/airdrop-wsl/transfer send @files
     } else {
@@ -41,5 +43,5 @@ finally {
         if ($LASTEXITCODE -eq 0) { & $usb detach --hardware-id $hw }
     }
 }
-if ($files.Count -or $failed) { Read-Host 'Press Enter to close' | Out-Null }
+if (!$env:DROPDOCK_ACTION -and ($files.Count -or $failed)) { Read-Host 'Press Enter to close' | Out-Null }
 if ($failed) { exit 1 }

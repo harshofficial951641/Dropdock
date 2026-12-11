@@ -1,0 +1,8 @@
+version: 1
+bundleID: com.harshjain.Dropdock
+product: Dropdock
+infoPath: Info.plist
+extensions:
+  - product: Share
+    infoPath: Share.plist
+iconPath: AppIcon.png

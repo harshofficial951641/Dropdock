@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "moduleDetection": "legacy",
+    "strict": true,
+    "esModuleInterop": true,
+    "outDir": "dist",
+    "rootDir": "desktop",
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["desktop/*.ts"]
+}

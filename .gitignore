@@ -11,3 +11,15 @@ __pycache__/
 .vs/
 bin/
 obj/
+node_modules/
+dist/
+DerivedData/
+*.xcodeproj/
+ios/.build/
+ios/.bsp/
+ios/xtool/
+*.ipa
+*.mobileprovision
+*.p8
+*.p12
+*.pem
